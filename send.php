@@ -71,7 +71,12 @@ if ($step === 'confirm' && confirm_sesskey()) {
     $result = \local_bbcomailing\manager::parse_recipients($recipients, $separator);
     if (!empty($result['errors'])) {
         // Should not happen as we already validated, but just in case.
-        echo $OUTPUT->notification(implode('<br>', $result['errors']), 'error');
+        $errormsg = html_writer::start_tag('ul');
+        foreach ($result['errors'] as $error) {
+            $errormsg .= html_writer::tag('li', s($error));
+        }
+        $errormsg .= html_writer::end_tag('ul');
+        echo $OUTPUT->notification($errormsg, 'error');
     } else {
         $queueresult = \local_bbcomailing\manager::queue_sends($tplid, $result['records']);
 
@@ -95,7 +100,12 @@ if ($step === 'confirm' && confirm_sesskey()) {
 
     $result = \local_bbcomailing\manager::parse_recipients($recipients, $separator);
     if (!empty($result['errors'])) {
-        echo $OUTPUT->notification(implode('<br>', $result['errors']), 'error');
+        $errormsg = html_writer::start_tag('ul');
+        foreach ($result['errors'] as $error) {
+            $errormsg .= html_writer::tag('li', s($error));
+        }
+        $errormsg .= html_writer::end_tag('ul');
+        echo $OUTPUT->notification($errormsg, 'error');
         // Show form again.
         $form = new \local_bbcomailing\form\send_form(null, ['templates' => $templateoptions]);
         $form->set_data(['tplid' => $tplid, 'separator' => $separator, 'recipients' => $recipients]);

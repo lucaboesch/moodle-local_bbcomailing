@@ -35,7 +35,7 @@
  * @return bool|void
  */
 function local_bbcomailing_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
-    if ($filearea !== 'templatefiles' && $filearea !== 'templatehtml') {
+    if ($filearea !== 'templatehtml') {
         return false;
     }
 

@@ -22,6 +22,11 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use core\output\html_writer;
+use core_table\output\html_table;
+use core\url as moodle_url;
+use core\context\system as context_system;
+
 require_once('../../config.php');
 
 require_login();
@@ -51,6 +56,9 @@ if ($cancel && confirm_sesskey()) {
 
 echo $OUTPUT->header();
 
+// Navigation tabs.
+echo \local_bbcomailing\manager::render_tabs('manage');
+
 $sends = \local_bbcomailing\manager::get_batch_sends($batchcode);
 
 if (empty($sends)) {
@@ -79,6 +87,8 @@ if (empty($sends)) {
         \local_bbcomailing\manager::STATUS_SENT => get_string('status_sent', 'local_bbcomailing'),
         \local_bbcomailing\manager::STATUS_FAILED => get_string('status_failed', 'local_bbcomailing'),
         \local_bbcomailing\manager::STATUS_CANCELLED => get_string('status_cancelled', 'local_bbcomailing'),
+        \local_bbcomailing\manager::STATUS_UNSUBSCRIBED => get_string('status_unsubscribed', 'local_bbcomailing'),
+        \local_bbcomailing\manager::STATUS_SUPPRESSED => get_string('status_suppressed', 'local_bbcomailing'),
     ];
 
     $table = new html_table();

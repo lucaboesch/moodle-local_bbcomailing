@@ -22,19 +22,25 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use core\url as moodle_url;
+
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
-
     // Category to group settings and management pages.
-    $ADMIN->add('localplugins', new admin_category('local_bbcomailing_cat',
-        get_string('pluginname', 'local_bbcomailing')));
+    $ADMIN->add(
+        'localplugins',
+        new admin_category('local_bbcomailing_cat', get_string('pluginname', 'local_bbcomailing'))
+    );
 
     // Settings page.
-    $settings = new admin_settingpage('local_bbcomailing_settings',
-        get_string('settings'));
+    $generalsettings = new admin_settingpage(
+        'local_bbcomailing_settings',
+        get_string('settings'),
+        'local/bbcomailing:manage'
+    );
 
-    $settings->add(new admin_setting_configtext(
+    $generalsettings->add(new admin_setting_configtext(
         'local_bbcomailing/batchsize',
         get_string('batchsize', 'local_bbcomailing'),
         get_string('batchsize_desc', 'local_bbcomailing'),
@@ -42,7 +48,7 @@ if ($hassiteconfig) {
         PARAM_INT
     ));
 
-    $settings->add(new admin_setting_configtext(
+    $generalsettings->add(new admin_setting_configtext(
         'local_bbcomailing/senddelay',
         get_string('senddelay', 'local_bbcomailing'),
         get_string('senddelay_desc', 'local_bbcomailing'),
@@ -50,7 +56,7 @@ if ($hassiteconfig) {
         PARAM_INT
     ));
 
-    $settings->add(new admin_setting_configtext(
+    $generalsettings->add(new admin_setting_configtext(
         'local_bbcomailing/emailthrottle',
         get_string('emailthrottle', 'local_bbcomailing'),
         get_string('emailthrottle_desc', 'local_bbcomailing'),
@@ -58,7 +64,23 @@ if ($hassiteconfig) {
         PARAM_INT
     ));
 
-    $ADMIN->add('local_bbcomailing_cat', $settings);
+    $generalsettings->add(new admin_setting_configtext(
+        'local_bbcomailing/maxrecipients',
+        get_string('maxrecipients', 'local_bbcomailing'),
+        get_string('maxrecipients_desc', 'local_bbcomailing'),
+        100,
+        PARAM_INT
+    ));
+
+    $generalsettings->add(new admin_setting_configtext(
+        'local_bbcomailing/bouncethreshold',
+        get_string('bouncethreshold', 'local_bbcomailing'),
+        get_string('bouncethreshold_desc', 'local_bbcomailing'),
+        3,
+        PARAM_INT
+    ));
+
+    $ADMIN->add('local_bbcomailing_cat', $generalsettings);
 
     // Management page (templates + batches).
     $ADMIN->add('local_bbcomailing_cat', new admin_externalpage(

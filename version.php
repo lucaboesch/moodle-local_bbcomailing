@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->component    = 'local_bbcomailing';
 $plugin->release      = '1.0';
-$plugin->version      = 2026032401.01;
+$plugin->version      = 2026032702;
 $plugin->requires     = 2024100700;
 $plugin->supported    = [405, 501];
 $plugin->maturity     = MATURITY_STABLE;

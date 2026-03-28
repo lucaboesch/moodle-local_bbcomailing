@@ -58,6 +58,9 @@ class manager {
     /** @var int Status unsubscribed. */
     const STATUS_UNSUBSCRIBED = 4;
 
+    /** @var int Status suppressed due to bounce history. */
+    const STATUS_SUPPRESSED = 5;
+
     /**
      * Save (insert or update) a template.
      *
@@ -114,9 +117,18 @@ class manager {
     public static function delete_template(int $id): bool {
         global $DB;
 
+        // Cancel pending sends associated with this template.
+        $DB->set_field_select(
+            'local_bbcomailing_send',
+            'status',
+            self::STATUS_CANCELLED,
+            'tplid = :tplid AND status = :pending',
+            ['tplid' => $id, 'pending' => self::STATUS_PENDING]
+        );
+
         $context = \context_system::instance();
         $fs = get_file_storage();
-        $fs->delete_area_files($context->id, 'local_bbcomailing', 'templatefiles', $id);
+        $fs->delete_area_files($context->id, 'local_bbcomailing', 'templatehtml', $id);
 
         return $DB->delete_records('local_bbcomailing_tpl', ['id' => $id]);
     }
@@ -217,6 +229,12 @@ class manager {
             }
         }
 
+        // Check maximum recipients limit.
+        $maxrecipients = (int) get_config('local_bbcomailing', 'maxrecipients');
+        if ($maxrecipients > 0 && count($records) > $maxrecipients) {
+            $errors[] = get_string('error_toomanyrecipients', 'local_bbcomailing', $maxrecipients);
+        }
+
         // If any errors, discard all records (requirement: no data loaded on any error).
         if (!empty($errors)) {
             $records = [];
@@ -239,9 +257,13 @@ class manager {
         $now = time();
         $skipped = 0;
 
+        $emails = array_column($records, 'email');
+        $availablemails = self::emails_availables($emails);
+
+        $tosend = [];
         foreach ($records as $record) {
-            // Skip unsubscribed emails at queue time.
-            if (self::is_unsubscribed($record['email'])) {
+            // Skip unsubscribed or suppressed emails at queue time.
+            if (!in_array($record['email'], $availablemails)) {
                 $skipped++;
                 continue;
             }
@@ -260,7 +282,11 @@ class manager {
             $user = $DB->get_record('user', ['email' => $record['email']], 'id', IGNORE_MULTIPLE);
             $send->userid = $user ? $user->id : 0;
 
-            $DB->insert_record('local_bbcomailing_send', $send);
+            $tosend[] = $send;
+        }
+
+        if (!empty($tosend)) {
+            $DB->insert_records('local_bbcomailing_send', $tosend);
         }
 
         return [
@@ -330,6 +356,16 @@ class manager {
             $DB->update_record('local_bbcomailing_send', (object) [
                 'id' => $send->id,
                 'status' => self::STATUS_CANCELLED,
+                'sendtime' => time(),
+            ]);
+            return;
+        }
+
+        // Check suppression at send time (may have been suppressed after queuing).
+        if (self::is_suppressed($send->email)) {
+            $DB->update_record('local_bbcomailing_send', (object) [
+                'id' => $send->id,
+                'status' => self::STATUS_SUPPRESSED,
                 'sendtime' => time(),
             ]);
             return;
@@ -427,6 +463,13 @@ class manager {
         $update->sendtime = time();
         $update->status = $result ? self::STATUS_SENT : self::STATUS_FAILED;
         $DB->update_record('local_bbcomailing_send', $update);
+
+        // Track bounces: record failure or clear on success.
+        if ($result) {
+            self::clear_bounces($send->email);
+        } else {
+            self::record_bounce($send->email);
+        }
     }
 
     /**
@@ -472,8 +515,11 @@ class manager {
                        COUNT(*) AS total,
                        SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END) AS pending,
                        SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) AS sent,
+                       SUM(CASE WHEN viewtime IS NOT NULL THEN 1 ELSE 0 END) AS viewed,
                        SUM(CASE WHEN status = 2 THEN 1 ELSE 0 END) AS failed,
-                       SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) AS cancelled
+                       SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) AS cancelled,
+                       SUM(CASE WHEN status = 4 THEN 1 ELSE 0 END) AS unsubscribed,
+                       SUM(CASE WHEN status = 5 THEN 1 ELSE 0 END) AS suppressed
                   FROM {local_bbcomailing_send}
               GROUP BY batchcode, tplid
               ORDER BY timecreated DESC";
@@ -515,36 +561,6 @@ class manager {
         }
 
         return $html;
-    }
-
-    /**
-     * Get public URLs for all files attached to a template.
-     *
-     * @param int $tplid Template id.
-     * @return array Array of ['filename' => ..., 'url' => moodle_url].
-     */
-    public static function get_template_file_urls(int $tplid): array {
-        $context = \context_system::instance();
-        $fs = get_file_storage();
-        $files = $fs->get_area_files($context->id, 'local_bbcomailing', 'templatefiles', $tplid, 'filename', false);
-
-        $urls = [];
-        foreach ($files as $file) {
-            $url = moodle_url::make_pluginfile_url(
-                $context->id,
-                'local_bbcomailing',
-                'templatefiles',
-                $tplid,
-                $file->get_filepath(),
-                $file->get_filename()
-            );
-            $urls[] = [
-                'filename' => $file->get_filename(),
-                'url' => $url,
-            ];
-        }
-
-        return $urls;
     }
 
     /**
@@ -704,5 +720,101 @@ class manager {
         global $DB;
 
         return $DB->record_exists('local_bbcomailing_unsub', ['email' => $email]);
+    }
+
+    /**
+     * Check if an email address is suppressed due to bounce history.
+     *
+     * @param string $email The email address.
+     * @return bool True if the email is suppressed.
+     */
+    public static function is_suppressed(string $email): bool {
+        global $DB;
+
+        return $DB->record_exists('local_bbcomailing_bounce', ['email' => $email, 'suppressed' => 1]);
+    }
+
+    /**
+     * Record a send failure (bounce) for an email address.
+     *
+     * Increments the consecutive failure counter. If the counter reaches the
+     * configured threshold, the address is marked as suppressed.
+     *
+     * @param string $email The email address.
+     */
+    public static function record_bounce(string $email): void {
+        global $DB;
+
+        $threshold = (int) get_config('local_bbcomailing', 'bouncethreshold');
+        if ($threshold <= 0) {
+            // Bounce suppression disabled.
+            return;
+        }
+
+        $now = time();
+        $record = $DB->get_record('local_bbcomailing_bounce', ['email' => $email]);
+
+        if ($record) {
+            $record->consecutivefails++;
+            $record->timelastfail = $now;
+
+            if ($record->consecutivefails >= $threshold && !$record->suppressed) {
+                $record->suppressed = 1;
+                $record->timesuppressed = $now;
+            }
+
+            $DB->update_record('local_bbcomailing_bounce', $record);
+        } else {
+            $record = new \stdClass();
+            $record->email = $email;
+            $record->consecutivefails = 1;
+            $record->suppressed = ($threshold <= 1) ? 1 : 0;
+            $record->timefirstfail = $now;
+            $record->timelastfail = $now;
+            $record->timesuppressed = ($threshold <= 1) ? $now : 0;
+
+            $DB->insert_record('local_bbcomailing_bounce', $record);
+        }
+    }
+
+    /**
+     * Clear bounce history for an email address after a successful send.
+     *
+     * @param string $email The email address.
+     */
+    public static function clear_bounces(string $email): void {
+        global $DB;
+
+        $DB->delete_records('local_bbcomailing_bounce', ['email' => $email]);
+    }
+
+    /**
+     * Filter an array of emails returning only those that are available
+     * (not unsubscribed and not suppressed by bounce history).
+     *
+     * @param array $emails List of email addresses.
+     * @return array Emails that are neither unsubscribed nor suppressed.
+     */
+    public static function emails_availables(array $emails): array {
+        global $DB;
+
+        $emails = array_unique($emails);
+
+        if (empty($emails)) {
+            return [];
+        }
+
+        [$insql1, $params1] = $DB->get_in_or_equal($emails, SQL_PARAMS_NAMED, 'unsub');
+        [$insql2, $params2] = $DB->get_in_or_equal($emails, SQL_PARAMS_NAMED, 'bounce');
+
+        $sql = "SELECT email FROM {local_bbcomailing_unsub} WHERE email $insql1
+                UNION
+                SELECT email FROM {local_bbcomailing_bounce} WHERE suppressed = 1 AND email $insql2";
+
+        $excluded = array_flip($DB->get_fieldset_sql($sql, array_merge($params1, $params2)));
+
+        return array_values(array_filter($emails, function ($email) use ($excluded) {
+            return !isset($excluded[$email]);
+        }));
     }
 }
