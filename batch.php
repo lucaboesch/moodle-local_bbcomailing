@@ -74,8 +74,10 @@ if (empty($sends)) {
     }
 
     if ($haspending) {
-        $cancelurl = new moodle_url('/local/bbcomailing/batch.php',
-            ['batchcode' => $batchcode, 'cancel' => 1, 'sesskey' => sesskey()]);
+        $cancelurl = new moodle_url(
+            '/local/bbcomailing/batch.php',
+            ['batchcode' => $batchcode, 'cancel' => 1, 'sesskey' => sesskey()]
+        );
         echo html_writer::div(
             $OUTPUT->single_button($cancelurl, get_string('cancelbatch', 'local_bbcomailing')),
             'mb-3'

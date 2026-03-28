@@ -36,7 +36,6 @@ require_once($CFG->libdir . '/formslib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class template_form extends \moodleform {
-
     /**
      * Define the form fields.
      */
@@ -73,8 +72,12 @@ class template_form extends \moodleform {
         // Restrict TinyMCE to email-safe tags and toolbar.
         $PAGE->requires->js_call_amd('local_bbcomailing/emaileditor', 'init', ['id_html_editor_bbcomailing']);
 
-        $mform->addElement('textarea', 'html_text', get_string('htmlcontent', 'local_bbcomailing'),
-            ['rows' => 20, 'cols' => 80]);
+        $mform->addElement(
+            'textarea',
+            'html_text',
+            get_string('htmlcontent', 'local_bbcomailing'),
+            ['rows' => 20, 'cols' => 80]
+        );
         $mform->setType('html_text', PARAM_RAW);
         $mform->hideIf('html_text', 'usehtmleditor', 'checked');
 

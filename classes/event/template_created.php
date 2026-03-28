@@ -32,7 +32,6 @@ namespace local_bbcomailing\event;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class template_created extends \core\event\base {
-
     /**
      * Initialise the event.
      */

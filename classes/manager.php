@@ -39,7 +39,6 @@ require_once($CFG->dirroot . '/lib/filelib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class manager {
-
     /** @var array Cache of loaded templates, keyed by id. */
     private static array $tplcache = [];
 
@@ -193,7 +192,7 @@ class manager {
                     continue;
                 }
 
-                $actualline = $linenum + 2; // +2 because header was line 1, and $linenum is 0-based.
+                $actualline = $linenum + 2; // Plus 2 because header was line 1, and $linenum is 0-based.
 
                 if (strlen($line) > 1024) {
                     $errors[] = get_string('error_rowtoolong', 'local_bbcomailing', $actualline);
@@ -203,8 +202,11 @@ class manager {
                 $cols = explode($separator, $line);
 
                 if (count($cols) !== $colcount) {
-                    $errors[] = get_string('error_columncount', 'local_bbcomailing',
-                        ['line' => $actualline, 'expected' => $colcount, 'got' => count($cols)]);
+                    $errors[] = get_string(
+                        'error_columncount',
+                        'local_bbcomailing',
+                        ['line' => $actualline, 'expected' => $colcount, 'got' => count($cols)]
+                    );
                     continue;
                 }
 
@@ -212,8 +214,11 @@ class manager {
                 $email = $cols[$emailcol];
 
                 if (!validate_email($email)) {
-                    $errors[] = get_string('error_invalidemail', 'local_bbcomailing',
-                        ['line' => $actualline, 'email' => $email]);
+                    $errors[] = get_string(
+                        'error_invalidemail',
+                        'local_bbcomailing',
+                        ['line' => $actualline, 'email' => $email]
+                    );
                     continue;
                 }
 
@@ -388,8 +393,14 @@ class manager {
         $context = \context_system::instance();
 
         // Convert @@PLUGINFILE@@ to absolute URLs for email delivery.
-        $html = \file_rewrite_pluginfile_urls($template->html, 'pluginfile.php',
-            $context->id, 'local_bbcomailing', 'templatehtml', $send->tplid);
+        $html = \file_rewrite_pluginfile_urls(
+            $template->html,
+            'pluginfile.php',
+            $context->id,
+            'local_bbcomailing',
+            'templatehtml',
+            $send->tplid
+        );
 
         // Replace wildcards from fields.
         $fields = json_decode($send->fields, true);
@@ -553,8 +564,14 @@ class manager {
         }
 
         $context = \context_system::instance();
-        $html = \file_rewrite_pluginfile_urls($template->html, 'pluginfile.php',
-            $context->id, 'local_bbcomailing', 'templatehtml', $tplid);
+        $html = \file_rewrite_pluginfile_urls(
+            $template->html,
+            'pluginfile.php',
+            $context->id,
+            'local_bbcomailing',
+            'templatehtml',
+            $tplid
+        );
 
         foreach ($fields as $key => $value) {
             $html = str_replace('{' . $key . '}', $value, $html);

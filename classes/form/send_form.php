@@ -60,8 +60,12 @@ class send_form extends \moodleform {
         $mform->addElement('select', 'separator', get_string('separator', 'local_bbcomailing'), $separators);
 
         // Recipients textarea.
-        $mform->addElement('textarea', 'recipients', get_string('recipients', 'local_bbcomailing'),
-            ['rows' => 15, 'cols' => 80]);
+        $mform->addElement(
+            'textarea',
+            'recipients',
+            get_string('recipients', 'local_bbcomailing'),
+            ['rows' => 15, 'cols' => 80]
+        );
         $mform->addRule('recipients', get_string('required'), 'required', null, 'client');
         $mform->addHelpButton('recipients', 'recipients', 'local_bbcomailing');
 

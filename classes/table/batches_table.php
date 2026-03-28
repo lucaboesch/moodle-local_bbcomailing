@@ -26,7 +26,7 @@ namespace local_bbcomailing\table;
 
 use core\output\html_writer;
 use core\url as moodle_url;
-use \core_table\sql_table;
+use core_table\sql_table;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -130,8 +130,12 @@ class batches_table extends sql_table {
                  $sort";
 
         if (!$this->is_downloading()) {
-            $this->rawdata = $DB->get_records_sql($sql, $this->sql->params,
-                $this->get_page_start(), $this->get_page_size());
+            $this->rawdata = $DB->get_records_sql(
+                $sql,
+                $this->sql->params,
+                $this->get_page_start(),
+                $this->get_page_size()
+            );
         } else {
             $this->rawdata = $DB->get_records_sql($sql, $this->sql->params);
         }

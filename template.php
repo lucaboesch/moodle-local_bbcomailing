@@ -87,8 +87,15 @@ if ($template) {
 }
 
 // Prepare editor with file support: converts @@PLUGINFILE@@ to draft URLs.
-$formdata = file_prepare_standard_editor($formdata, 'html', $editoroptions, $context,
-    'local_bbcomailing', 'templatehtml', $id ?: 0);
+$formdata = file_prepare_standard_editor(
+    $formdata,
+    'html',
+    $editoroptions,
+    $context,
+    'local_bbcomailing',
+    'templatehtml',
+    $id ?: 0
+);
 
 $form = new \local_bbcomailing\form\template_form();
 $form->set_data($formdata);
@@ -109,8 +116,15 @@ if ($form->is_cancelled()) {
         $record->id = \local_bbcomailing\manager::save_template($record);
 
         $data->id = $record->id;
-        $data = file_postupdate_standard_editor($data, 'html', $editoroptions, $context,
-            'local_bbcomailing', 'templatehtml', $record->id);
+        $data = file_postupdate_standard_editor(
+            $data,
+            'html',
+            $editoroptions,
+            $context,
+            'local_bbcomailing',
+            'templatehtml',
+            $record->id
+        );
         $record->html = \local_bbcomailing\manager::sanitize_email_html($data->html);
     } else {
         $record->html = \local_bbcomailing\manager::sanitize_email_html($data->html_text);

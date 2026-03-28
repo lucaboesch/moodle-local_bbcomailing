@@ -32,7 +32,6 @@ namespace local_bbcomailing\event;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class batch_cancelled extends \core\event\base {
-
     /**
      * Initialise the event.
      */
