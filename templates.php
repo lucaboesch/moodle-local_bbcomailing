@@ -39,6 +39,19 @@ $PAGE->set_title(get_string('pluginname', 'local_bbcomailing'));
 $PAGE->set_heading(get_string('pluginname', 'local_bbcomailing'));
 $PAGE->set_pagelayout('admin');
 
+// Handle template copy.
+$copy = optional_param('copy', 0, PARAM_INT);
+if ($copy && confirm_sesskey()) {
+    $newid = \local_bbcomailing\manager::copy_template($copy);
+
+    \local_bbcomailing\event\template_created::create([
+        'context' => $context,
+        'objectid' => $newid,
+    ])->trigger();
+
+    redirect($PAGE->url, get_string('templatecopied', 'local_bbcomailing'));
+}
+
 // Handle template deletion.
 $delete = optional_param('delete', 0, PARAM_INT);
 if ($delete && confirm_sesskey()) {
@@ -82,10 +95,16 @@ if (empty($templates)) {
     $table->attributes['class'] = 'generaltable';
     foreach ($templates as $tpl) {
         $editurl = new moodle_url('/local/bbcomailing/template.php', ['id' => $tpl->id]);
+        $copyurl = new moodle_url('/local/bbcomailing/templates.php', ['copy' => $tpl->id, 'sesskey' => sesskey()]);
         $previewurl = new moodle_url('/local/bbcomailing/template.php', ['id' => $tpl->id, 'preview' => 1]);
         $deleteurl = new moodle_url('/local/bbcomailing/templates.php', ['delete' => $tpl->id, 'sesskey' => sesskey()]);
         $useurl = new moodle_url('/local/bbcomailing/send.php', ['tplid' => $tpl->id]);
         $actions = html_writer::link($editurl, $OUTPUT->pix_icon('t/edit', get_string('edit')));
+        $actions .= ' ';
+        $actions .= html_writer::link(
+            $copyurl,
+            $OUTPUT->pix_icon('t/copy', get_string('copytemplate', 'local_bbcomailing'))
+        );
         $actions .= ' ';
         $actions .= html_writer::link(
             $useurl,

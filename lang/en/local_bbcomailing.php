@@ -26,6 +26,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['actions'] = 'Actions';
+$string['allowrawhtml'] = 'Allow raw HTML in templates';
+$string['allowrawhtml_desc'] = 'If enabled, template content will not be sanitized and any HTML will be allowed. If disabled, HTML will be cleaned to only allow safe tags and styles.';
 $string['back'] = 'Back';
 $string['batch'] = 'Batch';
 $string['batchcancelled'] = 'Pending emails cancelled successfully';
@@ -39,6 +41,7 @@ $string['bouncethreshold_desc'] = 'Number of consecutive send failures before an
 $string['cancelbatch'] = 'Cancel pending';
 $string['cancelbatch_confirm'] = 'Are you sure you want to cancel all pending emails in this batch?';
 $string['confirmsend'] = 'Confirm send';
+$string['copytemplate'] = 'Copy template';
 $string['confirmsend_message'] = 'You are about to send {$a} emails. The emails will start being sent after the configured delay. Do you want to continue?';
 $string['deletetemplate_confirm'] = 'Are you sure you want to delete this template?';
 $string['edittemplate'] = 'Edit template';
@@ -75,6 +78,8 @@ $string['recipients_help'] = 'Enter one email address per line. If a separator i
 $string['send_emailstask'] = 'Send queued emails';
 $string['senddelay'] = 'Send delay (minutes)';
 $string['senddelay_desc'] = 'Minimum time in minutes after queuing before emails are sent. This allows time to cancel if errors are found.';
+$string['sendername'] = 'Sender name';
+$string['sendername_desc'] = 'Name to use as sender for outgoing emails. If empty, the default noreply user name will be used.';
 $string['sendmails'] = 'Send emails';
 $string['sendqueued'] = '{$a} emails have been queued for sending';
 $string['sendtime'] = 'Sent at';
@@ -94,6 +99,7 @@ $string['status_unsubscribed'] = 'Unsubscribed';
 $string['subject'] = 'Subject';
 $string['suppressedskipped'] = '{$a} suppressed recipient(s) were skipped due to bounce history.';
 $string['template'] = 'Template';
+$string['templatecopied'] = 'Template copied successfully';
 $string['templatedeleted'] = 'Template deleted successfully';
 $string['templates'] = 'Templates';
 $string['templatesaved'] = 'Template saved successfully';

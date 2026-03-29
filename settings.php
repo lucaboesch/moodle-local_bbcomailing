@@ -80,6 +80,21 @@ if ($hassiteconfig) {
         PARAM_INT
     ));
 
+    $generalsettings->add(new admin_setting_configtext(
+        'local_bbcomailing/sendername',
+        get_string('sendername', 'local_bbcomailing'),
+        get_string('sendername_desc', 'local_bbcomailing'),
+        '',
+        PARAM_TEXT
+    ));
+
+    $generalsettings->add(new admin_setting_configcheckbox(
+        'local_bbcomailing/allowrawhtml',
+        get_string('allowrawhtml', 'local_bbcomailing'),
+        get_string('allowrawhtml_desc', 'local_bbcomailing'),
+        0
+    ));
+
     $ADMIN->add('local_bbcomailing_cat', $generalsettings);
 
     // Management page (templates + batches).

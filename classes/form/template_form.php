@@ -69,8 +69,10 @@ class template_form extends \moodleform {
         $mform->setType('html_editor', PARAM_RAW);
         $mform->hideIf('html_editor', 'usehtmleditor', 'notchecked');
 
-        // Restrict TinyMCE to email-safe tags and toolbar.
-        $PAGE->requires->js_call_amd('local_bbcomailing/emaileditor', 'init', ['id_html_editor_bbcomailing']);
+        // Restrict TinyMCE to email-safe tags and toolbar (only when raw HTML is not allowed).
+        if (empty(get_config('local_bbcomailing', 'allowrawhtml'))) {
+            $PAGE->requires->js_call_amd('local_bbcomailing/emaileditor', 'init', ['id_html_editor_bbcomailing']);
+        }
 
         $mform->addElement(
             'textarea',

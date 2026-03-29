@@ -40,13 +40,14 @@ $PAGE->set_title($id ? get_string('edittemplate', 'local_bbcomailing') : get_str
 $PAGE->set_heading($id ? get_string('edittemplate', 'local_bbcomailing') : get_string('newtemplate', 'local_bbcomailing'));
 $PAGE->set_pagelayout('admin');
 
-$indexurl = new moodle_url('/local/bbcomailing/index.php');
+$indexurl = new moodle_url('/local/bbcomailing/templates.php');
 
 // Editor options for file management.
 $editoroptions = [
     'maxfiles' => -1,
     'maxbytes' => 0,
     'context' => $context,
+    'noclean' => !empty(get_config('local_bbcomailing', 'allowrawhtml')),
 ];
 
 $template = null;
@@ -125,9 +126,13 @@ if ($form->is_cancelled()) {
             'templatehtml',
             $record->id
         );
-        $record->html = \local_bbcomailing\manager::sanitize_email_html($data->html);
+        $record->html = empty(get_config('local_bbcomailing', 'allowrawhtml'))
+            ? \local_bbcomailing\manager::sanitize_email_html($data->html)
+            : $data->html;
     } else {
-        $record->html = \local_bbcomailing\manager::sanitize_email_html($data->html_text);
+        $record->html = empty(get_config('local_bbcomailing', 'allowrawhtml'))
+            ? \local_bbcomailing\manager::sanitize_email_html($data->html_text)
+            : $data->html_text;
         $record->id = \local_bbcomailing\manager::save_template($record);
     }
 

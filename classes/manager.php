@@ -108,6 +108,49 @@ class manager {
     }
 
     /**
+     * Copy (duplicate) a template and its associated files.
+     *
+     * @param int $id Source template id.
+     * @return int The new template id.
+     */
+    public static function copy_template(int $id): int {
+        global $DB, $USER;
+
+        $source = self::get_template($id);
+        if (!$source) {
+            throw new \moodle_exception('invalidrecord', 'error', '', 'local_bbcomailing_tpl');
+        }
+
+        $now = time();
+        $newrecord = clone $source;
+        unset($newrecord->id);
+        $newrecord->name = $source->name . ' (' . get_string('copy', 'moodle') . ')';
+        $newrecord->userid = $USER->id;
+        $newrecord->timecreated = $now;
+        $newrecord->timemodified = $now;
+
+        $newid = $DB->insert_record('local_bbcomailing_tpl', $newrecord);
+
+        // Copy associated files from the templatehtml file area.
+        $context = \context_system::instance();
+        $fs = get_file_storage();
+        $files = $fs->get_area_files($context->id, 'local_bbcomailing', 'templatehtml', $id);
+        foreach ($files as $file) {
+            $newfilerecord = [
+                'contextid' => $context->id,
+                'component' => 'local_bbcomailing',
+                'filearea' => 'templatehtml',
+                'itemid' => $newid,
+                'filepath' => $file->get_filepath(),
+                'filename' => $file->get_filename(),
+            ];
+            $fs->create_file_from_storedfile($newfilerecord, $file);
+        }
+
+        return $newid;
+    }
+
+    /**
      * Delete a template and its associated files.
      *
      * @param int $id Template id.
@@ -427,7 +470,13 @@ class manager {
         }
 
         // Determine the recipient user.
-        $noreply = \core_user::get_noreply_user();
+        $noreply = \core\user::get_noreply_user();
+
+        $sendername = get_config('local_bbcomailing', 'sendername');
+        if (!empty($sendername)) {
+            $noreply->firstname = $sendername;
+        }
+
         $user = null;
 
         if (!empty($send->userid) && $send->userid > 0) {

@@ -26,6 +26,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['actions'] = 'Acciones';
+$string['allowrawhtml'] = 'Permitir HTML sin restricciones en plantillas';
+$string['allowrawhtml_desc'] = 'Si se activa, el contenido de la plantilla no será limpiado y se permitirá cualquier HTML. Si se desactiva, el HTML será limpiado para permitir solo etiquetas y estilos seguros.';
 $string['back'] = 'Volver';
 $string['batch'] = 'Lote';
 $string['batchcancelled'] = 'Correos pendientes cancelados correctamente';
@@ -39,6 +41,7 @@ $string['bouncethreshold_desc'] = 'Número de fallos de envío consecutivos ante
 $string['cancelbatch'] = 'Cancelar pendientes';
 $string['cancelbatch_confirm'] = '¿Está seguro de que desea cancelar todos los correos pendientes de este lote?';
 $string['confirmsend'] = 'Confirmar envío';
+$string['copytemplate'] = 'Copiar plantilla';
 $string['confirmsend_message'] = 'Está a punto de enviar {$a} correos electrónicos. Los correos comenzarán a enviarse después del tiempo de espera configurado. ¿Desea continuar?';
 $string['deletetemplate_confirm'] = '¿Está seguro de que desea eliminar esta plantilla?';
 $string['edittemplate'] = 'Editar plantilla';
@@ -75,6 +78,8 @@ $string['recipients_help'] = 'Ingrese un destinatario por línea. Si se seleccio
 $string['send_emailstask'] = 'Enviar correos en cola';
 $string['senddelay'] = 'Tiempo de espera (minutos)';
 $string['senddelay_desc'] = 'Tiempo mínimo en minutos después de encolar antes de enviar los correos. Esto permite tiempo para cancelar si se encuentran errores.';
+$string['sendername'] = 'Nombre del remitente';
+$string['sendername_desc'] = 'Nombre a usar como remitente para los correos salientes. Si está vacío, se usará el nombre de usuario noreply predeterminado.';
 $string['sendmails'] = 'Enviar correos';
 $string['sendqueued'] = '{$a} correos electrónicos han sido puestos en cola para su envío';
 $string['sendtime'] = 'Enviado el';
@@ -94,6 +99,7 @@ $string['status_unsubscribed'] = 'Desuscrito';
 $string['subject'] = 'Asunto';
 $string['suppressedskipped'] = '{$a} destinatario(s) suprimido(s) fueron omitidos por historial de rebotes.';
 $string['template'] = 'Plantilla';
+$string['templatecopied'] = 'Plantilla copiada correctamente';
 $string['templatedeleted'] = 'Plantilla eliminada correctamente';
 $string['templates'] = 'Plantillas';
 $string['templatesaved'] = 'Plantilla guardada correctamente';

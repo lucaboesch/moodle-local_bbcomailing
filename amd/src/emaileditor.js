@@ -114,7 +114,7 @@ export const init = (elementId) => {
             valid_elements: EMAIL_VALID_ELEMENTS,
             toolbar: 'undo redo | blocks | bold italic underline strikethrough | ' +
                      'alignleft aligncenter alignright | bullist numlist | ' +
-                     'link image table | outdent indent | removeformat code',
+                     'link image table | outdent indent | removeformat code fullscreen',
             menu: {
                 edit: {title: 'Edit', items: 'undo redo | selectall'},
                 insert: {title: 'Insert', items: 'link image hr | charmap'},
@@ -124,7 +124,7 @@ export const init = (elementId) => {
             menubar: 'edit insert format table',
             // eslint-disable-next-line camelcase
             block_formats: 'Paragraph=p;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6;Preformatted=pre',
-            plugins: 'link image table code lists tiny_html/plugin',
+            plugins: 'link image table code lists fullscreen tiny_html/plugin',
             branding: false,
             promotion: false,
             // eslint-disable-next-line camelcase
