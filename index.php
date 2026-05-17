@@ -25,7 +25,7 @@
 use core\url as moodle_url;
 use core\context\system as context_system;
 
-require_once('../../config.php');
+require(__DIR__ . '/../../config.php');
 
 require_login();
 $context = context_system::instance();

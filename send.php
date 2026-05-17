@@ -140,7 +140,7 @@ if ($step === 'confirm' && confirm_sesskey()) {
         echo html_writer::empty_tag('input', [
             'type' => 'submit',
             'value' => get_string('confirmsend', 'local_bbcomailing'),
-            'class' => 'btn btn-primary mr-2',
+            'class' => 'btn btn-primary me-2',
         ]);
         echo html_writer::link($PAGE->url, get_string('back', 'local_bbcomailing'), ['class' => 'btn btn-secondary']);
         echo html_writer::end_tag('form');
